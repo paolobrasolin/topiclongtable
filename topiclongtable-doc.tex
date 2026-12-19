@@ -62,7 +62,7 @@ To use the package install it in your tree (or put \file{topiclongtable.sty} in 
 
 \begin{function}[updated=2019-07-08]{topiclongtable}
   \begin{syntax}
-    \tn[no-index]{begin}\{\env{topiclongtable}\}\marg{column specification}
+    \tn[no-index]{begin}\{\env{topiclongtable}\}\oarg{alignment}\marg{column specification}
     \ \ \meta{cells specification}
     \tn[no-index]{end}\{\env{topiclongtable}\}
   \end{syntax}
@@ -93,7 +93,9 @@ To use the package install it in your tree (or put \file{topiclongtable.sty} in 
   adjacent cells.
 \end{function}\smallskip
 
-The behaviour of \tn{Topic} can be observed in the following complete example:
+The behaviour of \tn{Topic} can be observed in the following single-page example
+(note that \tn{TopicLine} is omitted here for brevity; it is required on every
+body row whenever a table may break across pages):
 \begin{verbatim}
   \begin{topiclongtable}{|Fl|Tl|Tl|Tl|}
     \Topic[Topic 1] & \Topic[Subtopic 1] & \Topic[Subsubtopic 1] & Foo \\
@@ -128,9 +130,15 @@ Here is a breakdown of the manifested behaviour:
   \begin{syntax}
     \tn{TopicLine}
   \end{syntax}
-  \tn{TopicLine} can be used at the start of a row to automatically
-  draw the horizontal lines that separates it from the row above
-  and correctly accounts for merged cells.
+  \tn{TopicLine} must be used at the start of every body row in order
+  for page breaks (and \tn{TopicSetContinuationCode}) to be detected
+  and handled, because it maintains the per-row counter and page labels.
+  It also automatically draws the horizontal lines separating each row
+  from the row above while accounting for merged cells.
+
+  Because \tn{TopicLine} executes non-expandable code at the start of
+  the first column, \tn{multicolumn} cannot be used in column~1
+  immediately after \tn{TopicLine}.
 
   By default no horizontal lines are drawn on top and bottom of
   table chunks to allow for maximal flexibility. You can use longtable
@@ -189,7 +197,7 @@ All settings described in this section are global and can be changed between tab
 Consider this example across two pages:
 \begin{verbatim}
   \TopicSetContinuationCode{\ (cont.)}
-  \begin{topiclongtable}{|Fl|Tl|Tl|Tl|}
+  \begin{topiclongtable}{|Fl|Tl|Tl|}
     \hline\endhead
     \hline\endfoot
     \TopicLine \Topic[A] & \Topic[B] &  1 \\
@@ -242,7 +250,7 @@ Consider this example across two pages:
 Here is an example of \emph{bottom} alignment:
 \begin{verbatim}
   \TopicSetVPos{b}
-  \begin{topiclongtable}{|Fl|Tl|Tl|Tl|}
+  \begin{topiclongtable}{|Fl|Tl|Tl|}
     \hline\endhead
     \hline\endfoot
     \TopicLine \Topic[T1] & \Topic[ST1] & Foo \\
@@ -262,7 +270,7 @@ Here is an example of \emph{bottom} alignment:
 
 \begin{function}{\TopicSetWidth}
   \begin{syntax}
-    \tn{TopicSetVPos}\marg{cell width specification}
+    \tn{TopicSetWidth}\marg{cell width specification}
   \end{syntax}
   You can set the width of the \tn{Topic} cells by using
   \tn{TopicSetWidth}.  Allowed \meta{cell width specification}s are
