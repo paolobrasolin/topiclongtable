@@ -90,6 +90,7 @@
     \clist_set_eq:NN \l_tmpa_clist \c_empty_clist
   }
   %% transform clist into indexed prop for ease of access
+  \prop_gclear:N \g_tlt_loaded_data_prop
   \int_zero:N \l_tmpa_int
   \clist_map_inline:Nn \l_tmpa_clist {
     \int_incr:N \l_tmpa_int
@@ -98,9 +99,10 @@
   %% reset counters and table variables
   \int_gzero:N \g_tlt_col_idx_int
   \int_gzero:N \g_tlt_row_idx_int
+  \seq_gclear:N \g_tlt_topics_stack_seq
   \prop_gclear:N \g_tlt_topics_labels_prop
-  \clist_gset:Nn \g_tlt_multirows_heights_clist \c_empty_clist
-  \clist_gset:Nn \g_tlt_rows_spans_prop \c_empty_clist
+  \clist_gclear:N \g_tlt_multirows_heights_clist
+  \prop_gclear:N \g_tlt_rows_spans_prop
 }
 
 \cs_generate_variant:Nn \tlt_init_table:n { V }
@@ -169,7 +171,7 @@
       \seq_gpop:NN \g_tlt_topics_stack_seq \l_tmpa_tl
       \prop_gpop:NoN \g_tlt_topics_labels_prop \l_tmpa_tl \l_tmpb_tl
       \tl_set:Nn \l_tmpb_tl {#1}
-      \bool_gset:Nn \l_tmpa_bool { \tl_if_eq_p:NN \l_tmpa_tl \l_tmpb_tl }
+      \bool_set:Nn \l_tmpa_bool { \tl_if_eq_p:NN \l_tmpa_tl \l_tmpb_tl }
     }
   } {}
   \prop_get:NVNTF \g_tlt_rows_spans_prop \g_tlt_col_idx_int \l_tmpa_tl {
@@ -359,7 +361,7 @@
     }
     % if integer A is zero, skip
     \int_compare:nNnTF { \l_tmpa_int } { = } { 0 } {} {
-      \clist_gpush:NV \l_tmpb_clist \l_tmpa_tl
+      \clist_push:NV \l_tmpb_clist \l_tmpa_tl
     }
   }
   \clist_sort:Nn \l_tmpb_clist {
