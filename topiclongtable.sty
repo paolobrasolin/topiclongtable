@@ -62,6 +62,9 @@
 \tl_new:N \g_tlt_rules_tl
 \tl_gset:Nn \g_tlt_rules_tl {all}
 
+%% hold whether these rules take height
+\bool_new:N \g_tlt_rule_space_bool
+
 %% hold whether and how \TopicGroupBreak keeps topic groups on one page
 \bool_new:N \g_tlt_keep_groups_bool
 \bool_gset_true:N \g_tlt_keep_groups_bool
@@ -175,6 +178,7 @@
   width / column  .code:n = { \tl_gset:Nn \g_tlt_multirow_width_tl {=} } ,
   rules .choices:nn = { all , topic , none }
     { \tl_gset_eq:NN \g_tlt_rules_tl \l_keys_choice_tl } ,
+  rule-space .bool_gset:N = \g_tlt_rule_space_bool ,
   keep-groups .bool_gset:N = \g_tlt_keep_groups_bool ,
   keep-groups-min-fill .code:n = {
     \fp_compare:nTF { 0 <= #1 <= 1 }
@@ -425,8 +429,8 @@
 
 \cs_generate_variant:Nn \tlt_topic_rule:n { V }
 
-%% \cline takes no height, so with colortbl the fill of the next row covers it.
-%% With that package a rule gets its height back, after the last \cline.
+%% \cline takes no height, so a fill in the next row covers it. rule-space gives
+%% a rule its height back, after the last \cline.
 \cs_new_protected:Nn \tlt_draw_rules: {
   %% holds the rules, which follow the \noalign group this runs in
   \tl_gclear:N \g_tmpa_tl
@@ -435,7 +439,7 @@
     { topic } { \tlt_topic_rule:V \g_tlt_col_tot_int }
   }
   \bool_lazy_and:nnT
-    { \cs_if_exist_p:N \CT@arc@ }
+    { \g_tlt_rule_space_bool }
     { ! \tl_if_empty_p:N \g_tmpa_tl }
     { \tl_gput_right:Nn \g_tmpa_tl { \noalign { \skip_vertical:n { \arrayrulewidth } } } }
   \tl_if_empty:NF \g_tmpa_tl { \group_insert_after:N \g_tmpa_tl }

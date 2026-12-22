@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Set a topic cell of one row that has `width = column` without `\multirow`, so that its row grows to the height of wrapped text.
 
 ### Added
-- `\TopicSetup{...}` sets `continued`, `vertical`, `width`, `rules`, `keep-groups` and `keep-groups-min-fill`. `rules = topic` draws rules between topic groups only, and `rules = none` draws none.
+- `\TopicSetup{...}` sets `continued`, `vertical`, `width`, `rules`, `rule-space`, `keep-groups` and `keep-groups-min-fill`. `rules = topic` draws rules between topic groups only, and `rules = none` draws none.
 - `\TopicGroupBreak{rows}{level}` marks the start of a topic group, so that page breaks fall between groups where they can.
 - The `topiclongtable*` environment holds a `longtable` written inside it, for tools such as Quarto that look for `\begin{longtable}`.
 - Test documents in `tests/`, run with `make test`.
