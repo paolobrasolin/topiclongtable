@@ -69,6 +69,8 @@
 \fp_gset:Nn \g_tlt_keep_groups_min_fill_fp {0.5}
 %% true once \TopicGroupBreak was used in the current table
 \bool_new:N \g_tlt_group_breaks_bool
+%% holds the penalty of the page break in the output routine
+\int_new:N \l_tlt_output_penalty_int
 
 %% just a handy helper
 \cs_generate_variant:Nn \prop_item:Nn { NV }
@@ -364,7 +366,6 @@
   \int_compare:nNnF { \g_tlt_row_idx_int } = { 0 } {
     \on_last_row_of_page:N \l_tmpa_bool
     \bool_if:NF \l_tmpa_bool {
-      \tl_gclear:N \g_tmpa_tl
       \int_zero:N \l_tmpb_int
       \int_step_inline:nnnn { 1 } { 1 } { #1 } {
         \prop_get:NnNTF \g_tlt_loaded_data_prop { ##1 } \l_tmpa_tl {
@@ -395,8 +396,6 @@
           \exp_not:N \cline { \int_use:N \l_tmpb_int - #1 }
         }
       }
-      % note the tricky post-group expansion
-      \tl_if_empty:NF \g_tmpa_tl { \group_insert_after:N \g_tmpa_tl }
     }
   }
 }
@@ -408,7 +407,6 @@
   \int_compare:nNnF { \g_tlt_row_idx_int } = { 0 } {
     \on_last_row_of_page:N \l_tmpa_bool
     \bool_if:NF \l_tmpa_bool {
-      \tl_gclear:N \g_tmpa_tl
       \int_step_inline:nn { #1 } {
         %% columns without topics have no data
         \prop_get:NnNT \g_tlt_loaded_data_prop { ##1 } \l_tmpa_tl {
@@ -421,18 +419,26 @@
           }
         }
       }
-      \tl_if_empty:NF \g_tmpa_tl { \group_insert_after:N \g_tmpa_tl }
     }
   }
 }
 
 \cs_generate_variant:Nn \tlt_topic_rule:n { V }
 
+%% \cline takes no height, so with colortbl the fill of the next row covers it.
+%% With that package a rule gets its height back, after the last \cline.
 \cs_new_protected:Nn \tlt_draw_rules: {
+  %% holds the rules, which follow the \noalign group this runs in
+  \tl_gclear:N \g_tmpa_tl
   \str_case:Vn \g_tlt_rules_tl {
     { all }   { \CLINE_split:V \g_tlt_col_tot_int }
     { topic } { \tlt_topic_rule:V \g_tlt_col_tot_int }
   }
+  \bool_lazy_and:nnT
+    { \cs_if_exist_p:N \CT@arc@ }
+    { ! \tl_if_empty_p:N \g_tmpa_tl }
+    { \tl_gput_right:Nn \g_tmpa_tl { \noalign { \skip_vertical:n { \arrayrulewidth } } } }
+  \tl_if_empty:NF \g_tmpa_tl { \group_insert_after:N \g_tmpa_tl }
 }
 
 %% PAGE BREAKS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -456,17 +462,19 @@
 }
 
 %% offers a page break before a group of #1 rows, #2 levels above the innermost
-%% one, unless the group is longer than a page and has to be split anyway
+%% one, unless the group is longer than a page and has to be split anyway, or is
+%% the first one, whose break would leave the header alone on the page
 \cs_new_protected:Nn \tlt_group_break:nn {
-  \bool_lazy_and:nnT
+  \bool_lazy_all:nT {
     { \g_tlt_keep_groups_bool }
+    { \int_compare_p:nNn { \g_tlt_row_idx_int } > { 0 } }
     {
       \dim_compare_p:nNn
         { #1 \dimexpr \box_ht:N \@arstrutbox + \box_dp:N \@arstrutbox \relax }
         <
         { \textheight - \box_ht:N \LT@head - \box_ht:N \LT@foot }
     }
-    {
+  } {
       \bool_gset_true:N \g_tlt_group_breaks_bool
       \skip_set:Nn \l_tmpa_skip { \tlt_group_stretch:n { #2 } }
       \skip_vertical:N \l_tmpa_skip
@@ -479,11 +487,11 @@
 %% header that longtable's output routine adds. It would cancel the stretch of
 %% the breaks on the new page, so it is balanced here.
 \cs_new_protected:Nn \tlt_output: {
-  \int_set:Nn \l_tmpa_int { \tex_outputpenalty:D }
+  \int_set:Nn \l_tlt_output_penalty_int { \tex_outputpenalty:D }
   \tlt_longtable_output:
-  \int_compare:nT { -10000 < \l_tmpa_int < -9900 }
-    { \tlt_balance_stretch:n { \l_tmpa_int + 10000 } }
-  \int_compare:nNnT { \l_tmpa_int } = { 1 }
+  \int_compare:nT { -10000 < \l_tlt_output_penalty_int < -9900 }
+    { \tlt_balance_stretch:n { \l_tlt_output_penalty_int + 10000 } }
+  \int_compare:nNnT { \l_tlt_output_penalty_int } = { 1 }
     { \tlt_balance_stretch:n { 0 } }
 }
 

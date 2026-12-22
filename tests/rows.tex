@@ -7,12 +7,10 @@
 \cs_new_protected:Npn \Rows #1 {
   \tl_gclear:N \g_rows_tl
   \int_step_inline:nn {#1} {
-    \int_compare:nNnTF { \int_mod:nn { ##1 - 1 } { \GroupSize } } = { 0 }
+    \int_compare:nNnT { \int_mod:nn { ##1 - 1 } { \GroupSize } } = { 0 }
       { \tl_gput_right:Nx \g_rows_tl { \exp_not:N \TopicGroupBreak { \int_use:N \GroupSize } { 1 } } }
-      {
-        \int_compare:nNnT { \int_mod:nn { ##1 - 1 } { 4 } } = { 0 }
-          { \tl_gput_right:Nn \g_rows_tl { \TopicGroupBreak { 4 } { 0 } } }
-      }
+    \int_compare:nNnT { \int_mod:nn { ##1 - 1 } { 4 } } = { 0 }
+      { \tl_gput_right:Nn \g_rows_tl { \TopicGroupBreak { 4 } { 0 } } }
     \tl_gput_right:Nx \g_rows_tl {
       \exp_not:N \TopicLine
       \exp_not:N \Topic [ G \int_div_truncate:nn { ##1 - 1 } { \GroupSize } ] &

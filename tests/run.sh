@@ -36,7 +36,9 @@ t_keep() {
 }
 t_long() {
   ok "long compiles" "mk long && clean long"
-  ok "a long group breaks at the page end" "[ \$(( \$(rows long 1 | tr , +) )) = 140 ] && ! grep -q 'Overfull .vbox' long.log"
+  ok "a long group breaks between inner groups" "[ \"\$(rows long 1)\" = 44,26,18,44,8 ]"
+  ok "no page is overfull" "! grep -q 'Overfull .vbox' long.log"
+  ok "the header is not left alone" "[ \"\$(rows long 2)\" = 12,4 ]"
 }
 t_settings() {
   ok "settings compile" "mk settings && clean settings"
