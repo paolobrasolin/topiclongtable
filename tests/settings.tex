@@ -1,4 +1,5 @@
 \documentclass{article}
+\usepackage{xcolor,colortbl}
 \usepackage{topiclongtable}
 \begin{document}
 \TopicSetup{width=column,rules=topic,vertical=top}
@@ -27,4 +28,19 @@
   \TopicLine\Topic & \Topic & b\\
 \end{longtable}
 \end{topiclongtable*}
+% settings and rule colors end with their group and environment
+\makeatletter
+\arrayrulecolor{red}
+\let\before\CT@arc@
+\begingroup
+\TopicSetup{rules=none}
+\begin{topiclongtable*}
+\arrayrulecolor{blue}
+\begin{longtable}{FlTl}
+  \TopicLine\Topic[F] & a\\
+\end{longtable}
+\end{topiclongtable*}
+\endgroup
+\ifx\before\CT@arc@\typeout{RULE COLOR RESTORED}\fi
+\typeout{RULES \csname l_tlt_rules_tl\endcsname}
 \end{document}

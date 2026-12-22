@@ -49,27 +49,27 @@
 \tl_new:N \g_tlt_cur_table_id_tl
 
 %% hold continuation code
-\tl_new:N \g_tlt_continuation_code_tl
+\tl_new:N \l_tlt_continuation_code_tl
 
 %% hold multirow options
-\tl_new:N \g_tlt_multirow_vpos_tl
-\tl_new:N \g_tlt_multirow_width_tl
+\tl_new:N \l_tlt_multirow_vpos_tl
+\tl_new:N \l_tlt_multirow_width_tl
 %% whose defaults are
-\tl_gset:Nn \g_tlt_multirow_vpos_tl {t}
-\tl_gset:Nn \g_tlt_multirow_width_tl {*}
+\tl_set:Nn \l_tlt_multirow_vpos_tl {t}
+\tl_set:Nn \l_tlt_multirow_width_tl {*}
 
 %% hold which rules \TopicLine draws: all, topic or none
-\tl_new:N \g_tlt_rules_tl
-\tl_gset:Nn \g_tlt_rules_tl {all}
+\tl_new:N \l_tlt_rules_tl
+\tl_set:Nn \l_tlt_rules_tl {all}
 
 %% hold whether these rules take height
-\bool_new:N \g_tlt_rule_space_bool
+\bool_new:N \l_tlt_rule_space_bool
 
 %% hold whether and how \TopicGroupBreak keeps topic groups on one page
-\bool_new:N \g_tlt_keep_groups_bool
-\bool_gset_true:N \g_tlt_keep_groups_bool
-\fp_new:N \g_tlt_keep_groups_min_fill_fp
-\fp_gset:Nn \g_tlt_keep_groups_min_fill_fp {0.5}
+\bool_new:N \l_tlt_keep_groups_bool
+\bool_set_true:N \l_tlt_keep_groups_bool
+\fp_new:N \l_tlt_keep_groups_min_fill_fp
+\fp_set:Nn \l_tlt_keep_groups_min_fill_fp {0.5}
 %% true once \TopicGroupBreak was used in the current table
 \bool_new:N \g_tlt_group_breaks_bool
 %% holds the penalty of the page break in the output routine
@@ -153,11 +153,11 @@
 %% MULTIROW CONFIGURATION %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \NewDocumentCommand{\TopicSetVPos}{m}{
-  \tl_gset:Nn \g_tlt_multirow_vpos_tl {#1}
+  \tl_set:Nn \l_tlt_multirow_vpos_tl {#1}
 }
 
 \NewDocumentCommand{\TopicSetWidth}{m}{
-  \tl_gset:Nn \g_tlt_multirow_width_tl {#1}
+  \tl_set:Nn \l_tlt_multirow_width_tl {#1}
 }
 
 %% SETTINGS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -165,24 +165,24 @@
 \keys_define:nn { topiclongtable } {
   continued .code:n = {
     \tl_if_blank:nTF { #1 }
-      { \tl_gclear:N \g_tlt_continuation_code_tl }
-      { \tl_gset:Nn \g_tlt_continuation_code_tl { \  #1 } }
+      { \tl_clear:N \l_tlt_continuation_code_tl }
+      { \tl_set:Nn \l_tlt_continuation_code_tl { \  #1 } }
   } ,
   continued .value_required:n = true ,
   vertical .choice: ,
-  vertical / top    .code:n = { \tl_gset:Nn \g_tlt_multirow_vpos_tl {t} } ,
-  vertical / middle .code:n = { \tl_gset:Nn \g_tlt_multirow_vpos_tl {c} } ,
-  vertical / bottom .code:n = { \tl_gset:Nn \g_tlt_multirow_vpos_tl {b} } ,
+  vertical / top    .code:n = { \tl_set:Nn \l_tlt_multirow_vpos_tl {t} } ,
+  vertical / middle .code:n = { \tl_set:Nn \l_tlt_multirow_vpos_tl {c} } ,
+  vertical / bottom .code:n = { \tl_set:Nn \l_tlt_multirow_vpos_tl {b} } ,
   width .choice: ,
-  width / natural .code:n = { \tl_gset:Nn \g_tlt_multirow_width_tl {*} } ,
-  width / column  .code:n = { \tl_gset:Nn \g_tlt_multirow_width_tl {=} } ,
+  width / natural .code:n = { \tl_set:Nn \l_tlt_multirow_width_tl {*} } ,
+  width / column  .code:n = { \tl_set:Nn \l_tlt_multirow_width_tl {=} } ,
   rules .choices:nn = { all , topic , none }
-    { \tl_gset_eq:NN \g_tlt_rules_tl \l_keys_choice_tl } ,
-  rule-space .bool_gset:N = \g_tlt_rule_space_bool ,
-  keep-groups .bool_gset:N = \g_tlt_keep_groups_bool ,
+    { \tl_set_eq:NN \l_tlt_rules_tl \l_keys_choice_tl } ,
+  rule-space .bool_set:N = \l_tlt_rule_space_bool ,
+  keep-groups .bool_set:N = \l_tlt_keep_groups_bool ,
   keep-groups-min-fill .code:n = {
     \fp_compare:nTF { 0 <= #1 <= 1 }
-      { \fp_gset:Nn \g_tlt_keep_groups_min_fill_fp { #1 } }
+      { \fp_set:Nn \l_tlt_keep_groups_min_fill_fp { #1 } }
       { \msg_error:nnn {topiclongtable} {invalid-min-fill} { #1 } }
   } ,
   keep-groups-min-fill .value_required:n = true ,
@@ -199,7 +199,7 @@
 %% TOPICS BOOKKEEPING AND RENDERING %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \NewDocumentCommand{\TopicSetContinuationCode}{m}{
-  \tl_gset:Nn \g_tlt_continuation_code_tl {#1}
+  \tl_set:Nn \l_tlt_continuation_code_tl {#1}
 }
 
 %% append the continuation code to topic #1, unless the topic shows nothing
@@ -207,7 +207,7 @@
   #1
   \hbox_set:Nn \l_tmpa_box { #1 }
   \dim_compare:nNnT { \box_wd:N \l_tmpa_box } > { 0pt }
-    { \tl_use:N \g_tlt_continuation_code_tl }
+    { \tl_use:N \l_tlt_continuation_code_tl }
 }
 
 %% render a topic over \l_tmpb_int rows. A cell of one row that wraps to its
@@ -215,10 +215,10 @@
 \cs_new_protected:Nn \tlt_render_topic:n {
   \bool_lazy_and:nnTF
     { \int_compare_p:nNn { \l_tmpb_int } = { 1 } }
-    { \str_if_eq_p:Vn \g_tlt_multirow_width_tl { = } }
+    { \str_if_eq_p:Vn \l_tlt_multirow_width_tl { = } }
     { #1 }
     {
-      \multirow[\tl_use:N \g_tlt_multirow_vpos_tl]{\int_use:N \l_tmpb_int}{\tl_use:N \g_tlt_multirow_width_tl}{#1}
+      \multirow[\tl_use:N \l_tlt_multirow_vpos_tl]{\int_use:N \l_tmpb_int}{\tl_use:N \l_tlt_multirow_width_tl}{#1}
     }
 }
 
@@ -434,12 +434,12 @@
 \cs_new_protected:Nn \tlt_draw_rules: {
   %% holds the rules, which follow the \noalign group this runs in
   \tl_gclear:N \g_tmpa_tl
-  \str_case:Vn \g_tlt_rules_tl {
+  \str_case:Vn \l_tlt_rules_tl {
     { all }   { \CLINE_split:V \g_tlt_col_tot_int }
     { topic } { \tlt_topic_rule:V \g_tlt_col_tot_int }
   }
   \bool_lazy_and:nnT
-    { \g_tlt_rule_space_bool }
+    { \l_tlt_rule_space_bool }
     { ! \tl_if_empty_p:N \g_tmpa_tl }
     { \tl_gput_right:Nn \g_tmpa_tl { \noalign { \skip_vertical:n { \arrayrulewidth } } } }
   \tl_if_empty:NF \g_tmpa_tl { \group_insert_after:N \g_tmpa_tl }
@@ -455,7 +455,7 @@
 %% innermost groups are kept whole on any page.
 \cs_new:Nn \tlt_group_stretch:n {
   0pt~plus~\fp_to_dim:n
-    { ( 1 - \g_tlt_keep_groups_min_fill_fp ) ^ (#1) * \dim_to_fp:n { \textheight } / 4.64 }
+    { ( 1 - \l_tlt_keep_groups_min_fill_fp ) ^ (#1) * \dim_to_fp:n { \textheight } / 4.64 }
 }
 
 %% Badness is below 10000, so an allowed break before an outer group (-9999 and
@@ -470,7 +470,7 @@
 %% the first one, whose break would leave the header alone on the page
 \cs_new_protected:Nn \tlt_group_break:nn {
   \bool_lazy_all:nT {
-    { \g_tlt_keep_groups_bool }
+    { \l_tlt_keep_groups_bool }
     { \int_compare_p:nNn { \g_tlt_row_idx_int } > { 0 } }
     {
       \dim_compare_p:nNn
@@ -541,8 +541,12 @@
   \tlt_init_table:V \g_tlt_cur_table_id_tl
   \cs_set_eq:NN \tlt_longtable_output: \LT@output
   \cs_set_eq:NN \LT@output \tlt_output:
+  \cs_set_eq:Nc \tlt_saved_rule_color: { CT@arc@ }
 }{
   \tlt_exit_table:V \g_tlt_cur_table_id_tl
+  %% colortbl's \arrayrulecolor is global, so a color set in here is undone
+  \cs_if_exist:cT { CT@arc@ }
+    { \cs_gset_eq:cN { CT@arc@ } \tlt_saved_rule_color: }
 }
 
 %% the main environment

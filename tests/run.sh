@@ -43,6 +43,8 @@ t_long() {
 t_settings() {
   ok "settings compile" "mk settings && clean settings"
   ok "a longtable inside topiclongtable* is split" "grep -qF 'TLT3}{{1,1},{1,1},{}}' settings.aux"
+  ok "settings end with their group" "grep -q '^RULES all' settings.log"
+  ok "the rule color ends with topiclongtable*" "grep -q '^RULE COLOR RESTORED' settings.log"
 }
 t_include() {
   ok "include compiles" "mk include && clean include"

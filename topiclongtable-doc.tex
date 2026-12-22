@@ -90,7 +90,8 @@ Tools such as \file{latexmk} rerun \LaTeX{} by themselves.
 
   The starred environment \env{topiclongtable*} takes no arguments and holds a
   \env{longtable} written inside it, for tools that look for a
-  \env{longtable} in the source.
+  \env{longtable} in the source. A color set inside it with
+  \tn{arrayrulecolor} ends with the environment.
 \end{function}\smallskip
 
 
@@ -206,7 +207,8 @@ Here is the previous example with lines added:
 
 \subsection*{Settings}
 
-All settings described in this section are global and can be changed between tables.
+All settings described in this section can be changed between tables. As with
+other \LaTeX{} settings, a change inside a group ends with the group.
 
 \begin{function}{\TopicSetup}
   \begin{syntax}

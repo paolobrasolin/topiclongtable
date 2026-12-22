@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Keep table data in the `.aux` file instead of `<jobname>.tlt`. `latexmk` and similar tools now rerun LaTeX when the data change, and remove the data with the other auxiliary files. Old `.tlt` files are not read and can be deleted.
+- Settings are local to the group they are made in. They were global.
 - Warn `Rerun to get topic tables right.` when table data changed (issue 15).
 - Replace no-op `\expandafter` before `\zref@extract` and `\zref@labelbyprops` with `\exp_args:NV`.
 - Remove unused, broken helpers (`\is_last_row_of_page:n`, `\is_first_row_of_page:n`, and `:V` variants) and the duplicated `\prop_get:NVNTF` lookup in `\mark_old_topic:`.
