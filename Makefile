@@ -27,7 +27,7 @@ build/$(PKG).sty:
 build/$(DOC).tex:
 	mkdir -p build
 	sed 's@<<DATE>>@$(DATE)@g;s/<<VERSION>>/$(VERSION)/g' $(DOC).tex > build/$(DOC).tex
-build/$(DOC).pdf: build/$(DOC).tex
+build/$(DOC).pdf: build/$(DOC).tex build/$(PKG).sty
 	mkdir -p build
 	cd build/; pdflatex --recorder --interaction=batchmode $(DOC).tex > /dev/null
 	cd build/; if [ -f $(DOC).glo ]; then makeindex -q -s gglo.ist -o $(DOC).gls $(DOC).glo; fi
@@ -57,6 +57,10 @@ uninstall:
 	rm -r $(UTREE)/{tex,doc}/latex/$(PKG)
 
 ##[ Development ]###############################################################
+
+.PHONY: test
+test:
+	tests/run.sh
 
 # NOTE: this is useful when writing the manual
 watch:

@@ -1,0 +1,12 @@
+% Two tables over several pages whose groups split at page breaks, with expl3's scope checks on.
+\documentclass{article}
+\usepackage{expl3}
+\ExplSyntaxOn\debug_on:n{check-declarations,deprecation}\ExplSyntaxOff
+\usepackage{topiclongtable}
+\input{rows}
+\TopicSetup{continued=(cont.),keep-groups=false}
+\begin{document}
+\RowsTable{90}
+\clearpage
+\RowsTable{7}
+\end{document}

@@ -1,0 +1,9 @@
+% A group longer than a page has to break inside.
+\documentclass{article}
+\usepackage{topiclongtable}
+\input{rows}
+\csname int_set:Nn\endcsname\GroupSize{70}
+\TopicSetup{continued=(cont.)}
+\begin{document}
+\RowsTable{140}
+\end{document}

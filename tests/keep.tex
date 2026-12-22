@@ -1,0 +1,14 @@
+% Groups of 12 rows stay whole; min-fill of 1 keeps only the inner groups of 4.
+\documentclass{article}
+\usepackage{topiclongtable}
+\input{rows}
+\TopicSetup{continued=(cont.),rules=topic}
+\begin{document}
+\RowsTable{90}
+\clearpage
+\TopicSetup{keep-groups-min-fill=1}
+\RowsTable{90}
+\clearpage
+\TopicSetup{keep-groups=false}
+\RowsTable{90}
+\end{document}

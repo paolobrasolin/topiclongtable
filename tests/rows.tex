@@ -1,0 +1,30 @@
+% \Rows{n}: n body rows, a new group in column 1 every \GroupSize rows
+\ExplSyntaxOn
+\int_new:N \GroupSize
+\int_set:Nn \GroupSize {12}
+\tl_new:N \g_rows_tl
+\cs_generate_variant:Nn \tl_gput_right:Nn { Nx }
+\cs_new_protected:Npn \Rows #1 {
+  \tl_gclear:N \g_rows_tl
+  \int_step_inline:nn {#1} {
+    \int_compare:nNnTF { \int_mod:nn { ##1 - 1 } { \GroupSize } } = { 0 }
+      { \tl_gput_right:Nx \g_rows_tl { \exp_not:N \TopicGroupBreak { \int_use:N \GroupSize } { 1 } } }
+      {
+        \int_compare:nNnT { \int_mod:nn { ##1 - 1 } { 4 } } = { 0 }
+          { \tl_gput_right:Nn \g_rows_tl { \TopicGroupBreak { 4 } { 0 } } }
+      }
+    \tl_gput_right:Nx \g_rows_tl {
+      \exp_not:N \TopicLine
+      \exp_not:N \Topic [ G \int_div_truncate:nn { ##1 - 1 } { \GroupSize } ] &
+      \exp_not:N \Topic [ S \int_div_truncate:nn { ##1 - 1 } { 4 } ] & row ##1 \exp_not:n { \\ }
+    }
+  }
+}
+\ExplSyntaxOff
+\newcommand{\RowsTable}[1]{%
+  \Rows{#1}%
+  \begin{topiclongtable}{|Fl|Tl|Tl|}
+    \hline Topic & Sub & Data\\\hline\endhead
+    \hline\endfoot
+    \csname g_rows_tl\endcsname
+  \end{topiclongtable}}

@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{topiclongtable}
+\begin{document}
+\TopicSetup{width=column,rules=topic,vertical=top}
+\begin{topiclongtable}{Fp{2cm}Tl}
+  \hline\endhead\hline\endfoot
+  \TopicLine\Topic[A topic of one row that wraps over some lines] & a\\
+  \TopicLine\Topic[B] & b\\
+  \TopicLine\Topic & c\\
+  \TopicLine\Topic[C] & d\\
+\end{topiclongtable}
+\TopicSetup{width=natural,rules=none,vertical=middle}
+\begin{topiclongtable}{FlTlTl}
+  \hline\endhead\hline\endfoot
+  \TopicLine\Topic[D] & \Topic[x] & a\\
+  \TopicLine\Topic & \Topic[y] & b\\
+  \TopicLine\Topic & \Topic & c\\
+\end{topiclongtable}
+% a longtable written inside, and continued topics without text
+\clearpage
+\TopicSetup{continued=(cont.),rules=all}
+\begin{topiclongtable*}
+\begin{longtable}{FlTlTl}
+  \hline\endhead\hline\endfoot
+  \TopicLine\Topic[E] & \Topic[] & a\\
+  \pagebreak
+  \TopicLine\Topic & \Topic & b\\
+\end{longtable}
+\end{topiclongtable*}
+\end{document}

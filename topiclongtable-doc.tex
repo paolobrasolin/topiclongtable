@@ -58,6 +58,16 @@ To use the package install it in your tree (or put \file{topiclongtable.sty} in 
 
 
 
+\subsection*{Compiling}
+
+Page breaks are only known once a page is typeset, so a table needs up to
+three runs of \LaTeX. The package keeps its data in the \file{.aux} file and
+warns \enquote{\texttt{Rerun to get topic tables right}} while they change.
+Tools such as \file{latexmk} rerun \LaTeX{} by themselves.
+
+
+
+
 \subsection*{Environment}
 
 \begin{function}[updated=2019-07-08]{topiclongtable}
@@ -77,6 +87,10 @@ To use the package install it in your tree (or put \file{topiclongtable.sty} in 
       % ...
     \end{topiclongtable}
   \end{verbatim}
+
+  The starred environment \env{topiclongtable*} takes no arguments and holds a
+  \env{longtable} written inside it, for tools that look for a
+  \env{longtable} in the source.
 \end{function}\smallskip
 
 
@@ -173,9 +187,58 @@ Here is the previous example with lines added:
 
 
 
+\begin{function}{\TopicGroupBreak}
+  \begin{syntax}
+    \tn{TopicGroupBreak}\marg{rows}\marg{level}
+  \end{syntax}
+  \tn{TopicGroupBreak} is used before the \tn{TopicLine} of the first row
+  of a topic group. Page breaks then fall between groups where they can.
+  \meta{rows} is the number of rows of the group; a group longer than a page
+  is not moved. \meta{level} is \texttt{0} for a group of the innermost topic
+  column, \texttt{1} for the column to its left, and so on. Where groups of
+  several columns start, the outermost one is given. Innermost groups are kept
+  whole on any page, and outer ones where the page is full enough
+  (see \texttt{keep-groups-min-fill} below).
+\end{function}\smallskip
+
+
+
+
 \subsection*{Settings}
 
 All settings described in this section are global and can be changed between tables.
+
+\begin{function}{\TopicSetup}
+  \begin{syntax}
+    \tn{TopicSetup}\marg{key = value list}
+  \end{syntax}
+  Sets one or more of these keys:
+  \begin{itemize}[nosep]
+    \item \texttt{continued}: text added, after a space, to topics that
+      continue from the previous page; empty (the default) for none;
+    \item \texttt{vertical}: \texttt{top} (default), \texttt{middle} or
+      \texttt{bottom} position of topics in their merged cell;
+    \item \texttt{width}: \texttt{natural} (default) for the width of the
+      content, or \texttt{column} to wrap it to a column of fixed width;
+    \item \texttt{rules}: the lines \tn{TopicLine} draws. \texttt{all}
+      (default) draws them above every cell that is not merged,
+      \texttt{topic} only above a new topic, from its column to the last
+      one, and \texttt{none} draws none;
+    \item \texttt{keep-groups}: \texttt{true} (default) or \texttt{false},
+      whether \tn{TopicGroupBreak} has any effect;
+    \item \texttt{keep-groups-min-fill}: how full a page must be for an
+      outer group
+      to move whole to the next one, from \texttt{0} to \texttt{1}
+      (default \texttt{0.5}). For $f$ and level $d$ the page must be filled to
+      $1 - (1 - f)^d$.
+  \end{itemize}
+  The macros below set the same values as the first three keys.
+\end{function}\smallskip
+
+For example:
+\begin{verbatim}
+  \TopicSetup{continued = (cont.), rules = topic}
+\end{verbatim}
 
 \begin{function}{\TopicSetContinuationCode}
   \begin{syntax}
