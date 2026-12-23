@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `\TopicSetup{...}` sets `continued`, `vertical`, `width`, `rules`, `rule-space`, `keep-groups` and `keep-groups-min-fill`. `rules = topic` draws rules between topic groups only, and `rules = none` draws none.
 - `\TopicGroupBreak{rows}{level}` marks the start of a topic group, so that page breaks fall between groups where they can.
-- Outer topics can be headings, rows over the whole width of the table that repeat on the pages their group continues onto, instead of columns: `headings=n` in `\TopicSetup` for the outermost `n`, or `headings=auto` for as many as a table needs to fit the line. `\TopicHeading`, `\TopicCells`, `\TopicHeaderCells` and `\TopicColumn` write such a table.
+- Outer topics can be headings, rows over the whole width of the table that repeat on the pages their group continues onto, instead of columns: `headings=n` in `\TopicSetup` for the outermost `n`, or `headings=auto` for as many as a table needs to fit the line. A table narrower than its headings is widened, up to the line. `\TopicHeading`, `\TopicCells`, `\TopicHeaderCells` and `\TopicColumn` write such a table.
 - The `topiclongtable*` environment holds a `longtable` written inside it, for tools such as Quarto that look for `\begin{longtable}`.
 - Test documents in `tests/`, run with `make test`.
 

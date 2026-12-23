@@ -1,0 +1,46 @@
+% Page breaks at each place near the start of a group and the end of a table.
+% The log says which tables repeat a heading, the .aux file where the rows are.
+\documentclass{article}
+\usepackage{topiclongtable}
+\input{log-repeats}
+\newcommand{\RowEnd}{\\[0pt]}
+\newcommand{\Kept}[2]{}
+\ExplSyntaxOn
+\tl_new:N \g_rows_tl
+\cs_new_protected:Npn \OneGroup #1#2 {
+  \int_step_inline:nn {#2} {
+    \int_compare:nNnT {##1} = {1} { \tl_gput_right:Nn \g_rows_tl { \TopicHeading{1}{{#1}}\Kept{#2}{0} } }
+    \tl_gput_right:Nn \g_rows_tl { \TopicLine ##1 \RowEnd }
+  }
+}
+\newcommand{\EachBreak}{
+  \int_step_inline:nnn {39} {46} {
+    \tl_gclear:N \g_rows_tl
+    \OneGroup{A}{##1} \OneGroup{B}{6}
+    \begin{topiclongtable}{Tl}
+      \hline Row\\\hline\endhead \hline\endfoot
+      \tl_use:N \g_rows_tl
+    \end{topiclongtable}\clearpage
+  }
+}
+\newcommand{\EachEnd}{
+  \int_step_inline:nnn {39} {46} {
+    \tl_gclear:N \g_rows_tl
+    \OneGroup{A}{##1}
+    \begin{topiclongtable}{Tl}
+      \hline Row\\\hline\endhead \hline\endfoot
+      \tl_use:N \g_rows_tl
+    \end{topiclongtable}\clearpage
+  }
+}
+\ExplSyntaxOff
+\makeatletter
+\begin{document}
+\TopicSetup{rules=none,headings=1,heading-continued=\Repeated{\theLT@tables}}
+\EachBreak
+\renewcommand{\Kept}{\TopicGroupBreak}
+\EachBreak
+\renewcommand{\RowEnd}{\\}
+\EachBreak
+\EachEnd
+\end{document}

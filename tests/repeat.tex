@@ -3,11 +3,12 @@
 \documentclass{article}
 \usepackage{xcolor,colortbl,topiclongtable}
 \input{repeat-rows}
+\input{log-repeats}
 \TopicSetup{continued=(cont.),rules=topic,headings=1,
-  heading-continued=(cont.)\typeout{REPEATED on page \thepage}}
+  heading-continued=(cont.)\Repeated{on page \thepage}}
 \begin{document}
 \Group{A}{a}{60}\Group{B}{b}{5}\Print
-\TopicSetup{headings=2,heading-separator=\ /\ ,heading-continued=\emph{(more)}\typeout{REPEATED on page \thepage}}
+\TopicSetup{headings=2,heading-separator=\ /\ ,heading-continued=\emph{(more)}\Repeated{on page \thepage}}
 \Group{C}{c}{60}\Group{D}{d}{5}\Print
 \TopicSetup{heading-repeat=false}
 \Group{E}{e}{60}\Print

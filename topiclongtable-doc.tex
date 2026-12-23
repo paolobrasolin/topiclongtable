@@ -211,7 +211,9 @@ The outermost topics can be shown in headings instead of columns: rows over the
 whole width of the table, above the rows of their group. This makes a wide table
 narrower. A heading is repeated, with the continuation code, at the top of each
 page its group continues onto. Only the outermost levels can be headings, and
-all their topics are in one row.
+all their topics are in one row. A table that is narrower than its widest
+heading is widened, up to the width of the line, and longer headings wrap.
+Footnotes do not work in headings.
 
 \begin{verbatim}
   \TopicSetup{headings = auto, continued = (cont.)}
@@ -290,7 +292,9 @@ other \LaTeX{} settings, a change inside a group ends with the group.
     \item \texttt{headings}: how many of the outermost levels are headings
       (default \texttt{0}), or \texttt{auto} to make headings of them, one
       more at a time, until the table is no wider than the line. \texttt{auto}
-      uses the widths of the previous run;
+      uses the widths of the previous run. A document with several such tables
+      of more than a page can need more runs than the five \texttt{latexmk}
+      allows; set its \texttt{\$max\_repeat} higher then;
     \item \texttt{heading-style} (default \tn{bfseries}),
       \texttt{heading-separator} between the topics of a heading (default a
       comma and a space, in braces to keep the space),

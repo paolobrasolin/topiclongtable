@@ -68,9 +68,27 @@ t_marks() {
   ok "marks settle in one latexmk call" "mk marks && clean marks"
   ok "marks count for the width" "[ \"\$(levels marks)\" = 2 ]"
 }
+# the tables with a page that starts with a row, but not the first of a group
+split() {
+  grep -oE 'zref@newlabel\{TLT-[0-9]+-[0-9]+\}\{\\abspage\{[0-9]+' "$1.aux" | tr -c '0-9\n' ' ' |
+    awk '{ if ($1 == t && $3 != p) {n = 39 + (t - 1) % 8; if ($2 != n + 1) print t}; t = $1; p = $3 }' | paste -sd,
+}
+t_breaks() {
+  ok "breaks compiles" "mk breaks && clean breaks"
+  ok "a heading repeats where its group goes on, and only there" "[ -n \"\$(split breaks)\" ] && [ \"\$(sed -n 's/^REPEATED //p' breaks.log | uniq | paste -sd,)\" = \"\$(split breaks)\" ]"
+}
+t_settle() {
+  ok "a table whose marks depend on its form settles" "mk settle && clean settle && [ \"\$(levels settle)\" = 1 ]"
+}
+t_widen() {
+  ok "widen compiles" "mk widen && clean widen && ! grep -q Overfull widen.log"
+  ok "a table takes the width of its headings, up to the line" "grep -qx 'WIDTHS 345.0pt,223.3[0-9]*pt,244.[0-9]*pt' widen.log"
+  sed -i 's/{Data 1}/{A cell that makes this table wider than its heading is, by some}/' widen.tex
+  ok "a widened table follows its cells" "mk widen && clean widen && grep -qx 'WIDTHS 345.0pt,287.[0-9]*pt,244.[0-9]*pt' widen.log"
+}
 t_nofiles() { tex nofiles; ok "nofiles writes and asks nothing" "clean nofiles && [ ! -e nofiles.aux ]"; }
 t_invalid() { tex invalid; ok "invalid settings are errors" "[ \"\$(grep -c '^!' invalid.log)\" = 4 ]"; }
 
-[ $# -gt 0 ] || set -- pages keep long settings headings repeat marks include nofiles invalid
+[ $# -gt 0 ] || set -- pages keep long settings headings repeat marks breaks settle widen include nofiles invalid
 for t in "$@"; do "t_$t"; if [ -n "$KEEP" ]; then cp -r . "$KEEP"; fi; done
 exit $((fails > 0))

@@ -101,6 +101,12 @@
 %% holds the number of topic levels, and the widest text of each
 \int_new:N \g_tlt_levels_int
 \prop_new:N \g_tlt_topic_widths_prop
+%% and of the headings, for each number of levels
+\prop_new:N \g_tlt_heading_widths_prop
+%% holds the width the headings need, if the table has to be widened for it
+\dim_new:N \l_tlt_least_width_dim
+%% true from the first command between two rows to the next row
+\bool_new:N \g_tlt_between_rows_bool
 %% holds the heading of the current rows, whether it is still to be set, and
 %% whether the mark that repeats it was written
 \tl_new:N \g_tlt_heading_tl
@@ -118,6 +124,11 @@
 \clist_new:N \l_tlt_columns_clist
 \clist_new:N \l_tlt_extras_clist
 \clist_new:N \l_tlt_level_widths_clist
+\clist_new:N \l_tlt_texts_clist
+\clist_new:N \l_tlt_heading_widths_clist
+\tl_new:N \l_tlt_source_tl
+\bool_new:N \l_tlt_same_source_bool
+\skip_new:N \l_tlt_row_skip
 
 %% just a handy helper
 \cs_generate_variant:Nn \prop_item:Nn { NV }
@@ -154,23 +165,33 @@
 
 \cs_generate_variant:Nn \tlt_init_table:n { V }
 
-%% The .aux file holds, for each table with headings: its number of heading
-%% levels, its width, the width of its columns without topics, and for each
-%% topic level the width its column has or would have, and how much of that is
-%% more than its widest text and the space around it.
+%% The .aux file holds, for each table with headings:
+%% 1. its number of heading levels;
+%% 2. its width, without what its headings added to it;
+%% 3. the width of its columns that are not topic levels;
+%% 4. for each topic level, the width its column has or would have;
+%% 5. how much of that is more than its widest text and the space around it;
+%% 6. for each number of heading levels, the width of the widest heading;
+%% 7. the least number of heading levels for the next run;
+%% 8. whether the next run may widen the table for its headings;
+%% 9. what the table was made from: its widest texts, its rows and the line.
 \cs_new_protected:Nn \tlt_init_headings:n {
   \int_gzero:N \g_tlt_levels_int
   \prop_gclear:N \g_tlt_topic_widths_prop
+  \prop_gclear:N \g_tlt_heading_widths_prop
   \tl_gclear:N \g_tlt_heading_tl
   \bool_gset_false:N \g_tlt_heading_pending_bool
   \bool_gset_false:N \g_tlt_heading_marked_bool
+  \bool_gset_false:N \g_tlt_between_rows_bool
   \dim_set_eq:NN \l_tlt_table_width_dim \hsize
+  \dim_zero:N \l_tlt_least_width_dim
   \int_zero:N \l_tlt_form_int
   \str_if_eq:VnF \l_tlt_headings_tl { auto }
     { \int_set:Nn \l_tlt_form_int { \l_tlt_headings_tl } }
   \prop_get:NnNTF \g_tlt_raw_widths_prop { #1 } \l_tlt_widths_tl {
     \dim_set:Nn \l_tlt_table_width_dim { \tl_item:Nn \l_tlt_widths_tl { 2 } }
     \str_if_eq:VnT \l_tlt_headings_tl { auto } { \tlt_choose_form: }
+    \tlt_widen_table:
   } { \tl_clear:N \l_tlt_widths_tl }
 }
 
@@ -181,7 +202,9 @@
   \dim_set:Nn \l_tlt_total_dim { \tl_item:Nn \l_tlt_widths_tl { 3 } }
   \clist_map_inline:Nn \l_tlt_level_widths_clist { \dim_add:Nn \l_tlt_total_dim { ##1 } }
   \clist_map_inline:Nn \l_tlt_level_widths_clist {
-    \dim_compare:nNnTF { \l_tlt_total_dim } > { \hsize + \hfuzz }
+    \bool_lazy_or:nnTF
+      { \dim_compare_p:nNn { \l_tlt_total_dim } > { \hsize + \hfuzz } }
+      { \int_compare_p:nNn { \l_tlt_form_int } < { \tl_item:Nn \l_tlt_widths_tl { 7 } } }
       {
         \int_incr:N \l_tlt_form_int
         \dim_sub:Nn \l_tlt_total_dim { ##1 }
@@ -189,6 +212,22 @@
       { \clist_map_break: }
   }
   \dim_set_eq:NN \l_tlt_table_width_dim \l_tlt_total_dim
+}
+
+%% a table narrower than its widest heading takes the width of it, up to the line
+\cs_new_protected:Nn \tlt_widen_table: {
+  \clist_set:Nx \l_tmpa_clist { \tl_item:Nn \l_tlt_widths_tl { 6 } }
+  \tl_set:Nx \l_tmpa_tl { \clist_item:Nn \l_tmpa_clist { \l_tlt_form_int } }
+  \bool_lazy_or:nnF
+    { \tl_if_empty_p:N \l_tmpa_tl }
+    { \str_if_eq_p:ee { \tl_item:Nn \l_tlt_widths_tl { 8 } } { 0 } }
+    {
+      \dim_set:Nn \l_tmpa_dim { \dim_min:nn { \hsize } { \l_tmpa_tl + 2 \tabcolsep } }
+      \dim_compare:nNnT { \l_tmpa_dim } > { \l_tlt_table_width_dim } {
+        \dim_set_eq:NN \l_tlt_least_width_dim \l_tmpa_dim
+        \dim_set_eq:NN \l_tlt_table_width_dim \l_tmpa_dim
+      }
+    }
 }
 
 %% EXIT PROCEDURES %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -211,7 +250,7 @@
   \clist_set_eq:NN \l_tlt_columns_clist \g_tmpa_clist
 }
 
-%% write the widths the next run needs for the headings of table #1
+%% write what the next run needs for the headings of table #1
 \cs_new_protected:Nn \tlt_exit_headings:n {
   \bool_lazy_or:nnT
     { \int_compare_p:nNn { \l_tlt_form_int } > { 0 } }
@@ -221,15 +260,36 @@
       \dim_zero:N \l_tlt_total_dim
       \dim_zero:N \l_tlt_shown_dim
       \clist_map_inline:Nn \l_tlt_columns_clist { \dim_add:Nn \l_tlt_total_dim { ##1 } }
+      %% the columns of a table that was widened do not say how wide it was
+      \dim_compare:nNnF { \l_tlt_total_dim } > { \l_tlt_least_width_dim + 0.01pt }
+        { \dim_set:Nn \l_tlt_total_dim { \tlt_unwidened: } }
       \clist_clear:N \l_tlt_level_widths_clist
       \clist_clear:N \l_tlt_extras_clist
+      \clist_clear:N \l_tlt_texts_clist
+      \clist_clear:N \l_tlt_heading_widths_clist
       \int_step_inline:nn { \g_tlt_levels_int } { \tlt_exit_level:n { ##1 } }
+      \int_step_inline:nn { \int_max:nn { \g_tlt_levels_int } { \l_tlt_form_int } } {
+        \clist_put_right:Nx \l_tlt_heading_widths_clist
+          { \prop_item:Nn \g_tlt_heading_widths_prop { ##1 } }
+      }
+      \tl_set:Nx \l_tlt_source_tl
+        { \l_tlt_texts_clist ; \int_use:N \g_tlt_row_idx_int ; \dim_use:N \hsize }
+      \tlt_compare_source:
       \tl_set:Nx \l_tmpa_tl {
         { \int_use:N \l_tlt_form_int }
         { \dim_use:N \l_tlt_total_dim }
         { \dim_eval:n { \l_tlt_total_dim - \l_tlt_shown_dim } }
         { \l_tlt_level_widths_clist }
         { \l_tlt_extras_clist }
+        { \l_tlt_heading_widths_clist }
+        { \bool_if:NTF \l_tlt_same_source_bool { \int_use:N \l_tlt_form_int } { 0 } }
+        {
+          \bool_lazy_or:nnTF
+            { \bool_if_p:N \l_tlt_same_source_bool }
+            { \dim_compare_p:nNn { \l_tlt_least_width_dim } = { 0pt } }
+            { 1 } { 0 }
+        }
+        { \l_tlt_source_tl }
       }
       %% as strings, because the units have other category codes in the .aux file
       \str_if_eq:VVF \l_tmpa_tl \l_tlt_widths_tl { \bool_gset_true:N \g_tlt_rerun_bool }
@@ -239,11 +299,40 @@
     }
 }
 
+%% the width the current form has without what its headings add to it
+\cs_new:Nn \tlt_unwidened: {
+  \str_if_eq:VnTF \l_tlt_headings_tl { auto } {
+    \tl_item:Nn \l_tlt_widths_tl { 3 }
+    \int_step_function:nnN { \l_tlt_form_int + 1 }
+      { \exp_args:Nf \clist_count:n { \tl_item:Nn \l_tlt_widths_tl { 4 } } } \tlt_add_level:n
+  } { \tl_item:Nn \l_tlt_widths_tl { 2 } }
+}
+\cs_new:Nn \tlt_add_level:n
+  { + \exp_args:Nf \clist_item:nn { \tl_item:Nn \l_tlt_widths_tl { 4 } } { #1 } }
+
+%% Continuation marks widen a column only where a page breaks inside a group,
+%% and headings move the breaks, so a table that is made from the same as in
+%% the previous run keeps the levels that are headings. It could alternate
+%% between two forms otherwise.
+\cs_new_protected:Nn \tlt_compare_source: {
+  \bool_set_false:N \l_tlt_same_source_bool
+  \tl_if_empty:NF \l_tlt_widths_tl {
+    \bool_set:Nn \l_tlt_same_source_bool {
+      \str_if_eq_p:ee { \tl_item:Nn \l_tlt_widths_tl { 9 } } { \l_tlt_source_tl }
+      &&
+      \dim_compare_p:nNn {
+        \dim_abs:n { \l_tlt_total_dim - \l_tlt_shown_dim - ( \tl_item:Nn \l_tlt_widths_tl { 3 } ) }
+      } < { 0.1pt }
+    }
+  }
+}
+
 %% A level that is a heading has no column to take the width of. The part of it
 %% that its texts do not explain, for rules and continuation marks, is kept
 %% from the last run it was a column in, so that the choice does not alternate.
 \cs_new_protected:Nn \tlt_exit_level:n {
   \prop_get:NnNF \g_tlt_topic_widths_prop { #1 } \l_tmpa_tl { \tl_set:Nn \l_tmpa_tl { 0pt } }
+  \clist_put_right:NV \l_tlt_texts_clist \l_tmpa_tl
   \dim_set:Nn \l_tlt_measured_dim { \l_tmpa_tl + 2 \tabcolsep }
   \int_compare:nNnTF { #1 } > { \l_tlt_form_int } {
     \dim_set:Nn \l_tmpa_dim
@@ -645,6 +734,8 @@
 %% one, unless the group is longer than a page and has to be split anyway, or is
 %% the first one, whose break would leave the header alone on the page
 \cs_new_protected:Nn \tlt_group_break:nn {
+  \tlt_start_between_rows:
+  \tlt_restore_row_skip:
   \bool_lazy_all:nT {
     { \l_tlt_keep_groups_bool }
     { \int_compare_p:nNn { \g_tlt_row_idx_int } > { 0 } }
@@ -689,7 +780,11 @@
 %% group also needs a penalty above the cost of every allowed group break. It is
 %% below 10000 because a group longer than a page has to break somewhere.
 \cs_new_protected:Nn \tlt_row_penalty: {
-  \bool_if:NT \g_tlt_group_breaks_bool { \tex_penalty:D 9999 \scan_stop: }
+  \bool_if:NTF \g_tlt_group_breaks_bool {
+    \skip_if_eq:nnF { \l_tlt_row_skip } { 0pt }
+      { \tex_penalty:D 10000 \scan_stop: \skip_vertical:N \l_tlt_row_skip }
+    \tex_penalty:D 9999 \scan_stop:
+  } { \tlt_restore_row_skip: }
 }
 
 %% HEADINGS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -795,12 +890,16 @@
   }
 }
 
+\cs_new_protected:Nn \tlt_continue_heading:N {
+  \tl_if_empty:NTF \l_tlt_heading_continued_tl
+    { \tl_put_right:NV #1 \l_tlt_continuation_code_tl }
+    { \tl_put_right:Nx #1 { \exp_not:n { \  } \exp_not:V \l_tlt_heading_continued_tl } }
+}
+
 \cs_new_protected:Nn \tlt_repeat_heading: {
   \tl_set:No \l_tmpa_tl { \tex_botmarks:D \g_tlt_heading_marks }
   \tl_if_empty:NF \l_tmpa_tl {
-    \tl_if_empty:NTF \l_tlt_heading_continued_tl
-      { \tl_put_right:NV \l_tmpa_tl \l_tlt_continuation_code_tl }
-      { \tl_put_right:Nx \l_tmpa_tl { \exp_not:n { \  } \exp_not:V \l_tlt_heading_continued_tl } }
+    \tlt_continue_heading:N \l_tmpa_tl
     \exp_args:NV \tlt_set_heading_box:n \l_tmpa_tl
     \box_use_drop:N \l_tlt_heading_box
     \tex_penalty:D 10000 \scan_stop:
@@ -811,13 +910,14 @@
 \cs_new_protected:Nn \tlt_new_heading:nn {
   \str_if_eq:VnT \l_tlt_headings_tl { auto }
     { \int_gset:Nn \g_tlt_levels_int { \tl_count:n { #2 } } }
+  \int_step_inline:nn { \int_max:nn { \g_tlt_levels_int } { \l_tlt_form_int } } {
+    \tlt_join_topics:Nnn \l_tmpa_tl { ##1 } { #2 }
+    \tlt_measure_heading:n { ##1 }
+  }
+  \tlt_start_between_rows:
   \int_compare:nNnF { #1 } > { \l_tlt_form_int } {
-    \tl_gclear:N \g_tlt_heading_tl
-    \int_step_inline:nn { \l_tlt_form_int } {
-      \int_compare:nNnT { ##1 } > { 1 }
-        { \tl_gput_right:NV \g_tlt_heading_tl \l_tlt_heading_separator_tl }
-      \tl_gput_right:Nx \g_tlt_heading_tl { \tl_item:nn { #2 } { ##1 } }
-    }
+    \tlt_join_topics:Nnn \l_tmpa_tl { \l_tlt_form_int } { #2 }
+    \tl_gset_eq:NN \g_tlt_heading_tl \l_tmpa_tl
     \tex_marks:D \g_tlt_heading_marks { }
     \bool_gset_true:N \g_tlt_heading_pending_bool
     \bool_gset_false:N \g_tlt_heading_marked_bool
@@ -825,6 +925,55 @@
     \seq_gclear:N \g_tlt_topics_stack_seq
     \prop_gclear:N \g_tlt_topics_labels_prop
   }
+  \tlt_restore_row_skip:
+}
+
+%% sets #1 to the heading of the first #2 topics of #3
+\cs_new_protected:Nn \tlt_join_topics:Nnn {
+  \tl_clear:N #1
+  \int_step_inline:nn { #2 } {
+    \int_compare:nNnT { ##1 } > { 1 } { \tl_put_right:NV #1 \l_tlt_heading_separator_tl }
+    \tl_put_right:Nx #1 { \tl_item:nn { #3 } { ##1 } }
+  }
+}
+
+%% keep the width of the widest heading of #1 levels, which is in \l_tmpa_tl
+\cs_new_protected:Nn \tlt_measure_heading:n {
+  \bool_if:NT \l_tlt_heading_repeat_bool { \tlt_continue_heading:N \l_tmpa_tl }
+  \hbox_set:Nn \l_tmpa_box { \cs_set_eq:NN \footnote \tltmeasuredfootnote \l_tlt_heading_style_tl \l_tmpa_tl }
+  \prop_get:NnNF \g_tlt_heading_widths_prop { #1 } \l_tmpb_tl { \tl_set:Nn \l_tmpb_tl { 0pt } }
+  \prop_gput:Nnx \g_tlt_heading_widths_prop { #1 }
+    { \dim_max:nn { \box_wd:N \l_tmpa_box } { \l_tmpb_tl } }
+}
+\cs_generate_variant:Nn \prop_gput:Nnn { Nnx }
+
+%% A row that ends with \\[length] leaves a skip, at which the page can break.
+%% The first command between two rows takes it, so that marks and penalties
+%% come before it.
+\cs_new_protected:Nn \tlt_start_between_rows: {
+  \skip_zero:N \l_tlt_row_skip
+  \bool_if:NF \g_tlt_between_rows_bool {
+    \bool_gset_true:N \g_tlt_between_rows_bool
+    \int_compare:nNnT { \tex_lastnodetype:D } = { 11 } {
+      \skip_set:Nn \l_tlt_row_skip { \tex_lastskip:D }
+      \tex_unskip:D
+    }
+  }
+}
+\cs_new_protected:Nn \tlt_restore_row_skip: {
+  \skip_if_eq:nnF { \l_tlt_row_skip } { 0pt } { \skip_vertical:N \l_tlt_row_skip }
+}
+
+%% An empty row in front of the first one, which widens the last column where
+%% the table is narrower than its headings.
+\cs_new:Nn \tlt_widening_row: {
+  \bool_lazy_and:nnT
+    { \int_compare_p:nNn { \g_tlt_row_idx_int } = { 0 } }
+    { \dim_compare_p:nNn { \l_tlt_least_width_dim } > { 0pt } }
+    {
+      \multispan { \LT@cols } \tex_kern:D \l_tlt_least_width_dim \tex_hfil:D \cr
+      \noalign { \cs_if_exist_use:N \tbl_gdecr_row_count: \tex_penalty:D 10000 \scan_stop: }
+    }
 }
 
 %% The cells #2 of the topic levels from #1 on, without those of headings. This
@@ -846,6 +995,7 @@
         \cs_set_eq:NN \Topic \tltmeasuredtopic
         \cs_set_eq:NN \cellcolor \tltmeasuredfill
         \cs_set_eq:NN \multicolumn \use_iii:nnn
+        \cs_set_eq:NN \footnote \tltmeasuredfootnote
         ##1
       }
       \prop_get:NVNF \g_tlt_topic_widths_prop \l_tlt_level_int \l_tmpa_tl
@@ -860,6 +1010,7 @@
 \cs_generate_variant:Nn \prop_gput:Nnn { NVx }
 \NewDocumentCommand{\tltmeasuredtopic}{o}{ \IfValueT{#1}{#1} }
 \NewDocumentCommand{\tltmeasuredfill}{omoo}{}
+\NewDocumentCommand{\tltmeasuredfootnote}{om}{ \footnotemark [ 1 ] }
 
 %% USER INTERFACE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -869,9 +1020,12 @@
 
 %% draws the separators, handles the row counter and labels to track pagebreaks
 \DeclareExpandableDocumentCommand{\TopicLine}{}{
+  \tlt_widening_row:
   \noalign{
     \int_gset:Nn \g_tlt_col_tot_int { \LT@cols }
     \int_gzero:N \g_tlt_col_idx_int
+    \tlt_start_between_rows:
+    \bool_gset_false:N \g_tlt_between_rows_bool
     \tlt_mark_heading:
     \tlt_row_penalty:
     \tlt_draw_rules:

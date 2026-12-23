@@ -1,0 +1,11 @@
+% \Repeated{text} in a continuation mark logs the text where a heading is repeated,
+% and not where the mark is only measured
+\ExplSyntaxOn
+\newcommand{\Repeated}[1]{}
+\cs_new_eq:NN \RepeatHeading \tlt_repeat_heading:
+\cs_set_protected:Npn \tlt_repeat_heading: {
+  \cs_set:Npn \Repeated ##1 { \typeout{REPEATED~##1} }
+  \RepeatHeading
+  \cs_set:Npn \Repeated ##1 { }
+}
+\ExplSyntaxOff
