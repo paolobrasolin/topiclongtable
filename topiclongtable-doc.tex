@@ -205,6 +205,57 @@ Here is the previous example with lines added:
 
 
 
+\subsection*{Headings}
+
+The outermost topics can be shown in headings instead of columns: rows over the
+whole width of the table, above the rows of their group. This makes a wide table
+narrower. A heading is repeated, with the continuation code, at the top of each
+page its group continues onto. Only the outermost levels can be headings, and
+all their topics are in one row.
+
+\begin{verbatim}
+  \TopicSetup{headings = auto, continued = (cont.)}
+  \begin{topiclongtable}{*{\TopicColumn{1}}{Tl}*{\TopicColumn{2}}{Tl}Tl}
+    \TopicHeaderCells{{Topic}{Subtopic}} Data \\
+    \hline\endhead
+    \TopicHeading{1}{{T1}{ST1}}
+    \TopicLine \TopicCells{{\Topic[T1]}{\Topic[ST1]}} Foo \\
+    \TopicLine \TopicCells{{\Topic}{\Topic}}          Bar \\
+    \TopicHeading{2}{{T1}{ST2}}
+    \TopicLine \TopicCells{{\Topic}{\Topic[ST2]}}     Baz \\
+  \end{topiclongtable}
+\end{verbatim}
+
+\begin{function}{\TopicHeading}
+  \begin{syntax}
+    \tn{TopicHeading}\marg{level}\marg{\marg{topic}\dots}
+  \end{syntax}
+  Used before the first row of each topic group, and before its
+  \tn{TopicGroupBreak}. \meta{level} is the outermost topic level
+  that starts a group there, \texttt{1} for the first one. The second argument
+  has the topics of all levels that can be headings, each in braces. It sets a
+  heading only where \meta{level} is a heading.
+\end{function}\smallskip
+
+\begin{function}{\TopicCells, \TopicHeaderCells}
+  \begin{syntax}
+    \tn{TopicCells}\marg{\marg{cell}\dots}
+    \tn{TopicHeaderCells}\marg{\marg{cell}\dots}
+  \end{syntax}
+  The cells of the same levels, after \tn{TopicLine} and in the column header.
+  They write the cells of the levels that are columns, each followed by
+  \texttt{\&}, so another cell has to follow them.
+\end{function}\smallskip
+
+\begin{function}{\TopicColumn}
+  \begin{syntax}
+    \tn{TopicColumn}\marg{level}
+  \end{syntax}
+  \texttt{1} where the level is a column and \texttt{0} where it is a heading,
+  for \texttt{*\marg{\tn{TopicColumn}\marg{level}}\marg{column}} in the column
+  specification. Use the column type \texttt{T}, not \texttt{F}, in such a table.
+\end{function}\smallskip
+
 \subsection*{Settings}
 
 All settings described in this section can be changed between tables. As with
@@ -235,7 +286,24 @@ other \LaTeX{} settings, a change inside a group ends with the group.
       outer group
       to move whole to the next one, from \texttt{0} to \texttt{1}
       (default \texttt{0.5}). For $f$ and level $d$ the page must be filled to
-      $1 - (1 - f)^d$.
+      $1 - (1 - f)^d$;
+    \item \texttt{headings}: how many of the outermost levels are headings
+      (default \texttt{0}), or \texttt{auto} to make headings of them, one
+      more at a time, until the table is no wider than the line. \texttt{auto}
+      uses the widths of the previous run;
+    \item \texttt{heading-style} (default \tn{bfseries}),
+      \texttt{heading-separator} between the topics of a heading (default a
+      comma and a space, in braces to keep the space),
+      \texttt{heading-align} (\texttt{left}, \texttt{center} or
+      \texttt{right}), and \texttt{heading-fill}, a color name or
+      \texttt{[model]\{specification\}} (default none; needs
+      \pkg{xcolor} or \pkg{color});
+    \item \texttt{heading-repeat}: \texttt{true} (default) or \texttt{false},
+      whether headings repeat on the next page, and
+      \texttt{heading-continued}: the mark they take there, if it is not the
+      one of \texttt{continued};
+    \item \texttt{heading-vertical-rules}: \texttt{false} (default) or
+      \texttt{true}, for a vertical rule at both ends of a heading.
   \end{itemize}
   The macros below set the same values as the first three keys.
 \end{function}\smallskip

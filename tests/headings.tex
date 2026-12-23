@@ -1,0 +1,52 @@
+% Topic levels as headings: set by number, and chosen by the table's width.
+\documentclass{article}
+\usepackage{xcolor,colortbl,topiclongtable}
+\input{rows}
+\ExplSyntaxOn
+\cs_new_protected:Npn \HeadRows #1 {
+  \tl_gclear:N \g_rows_tl
+  \int_step_inline:nn {#1} {
+    \int_compare:nNnT { \int_mod:nn { ##1 - 1 } { 4 } } = { 0 } {
+      \tl_gput_right:Nx \g_rows_tl {
+        \exp_not:N \TopicHeading { \int_compare:nNnTF { \int_mod:nn { ##1 - 1 } { \GroupSize } } = { 0 } { 1 } { 2 } }
+          { { G \int_div_truncate:nn { ##1 - 1 } { \GroupSize } } { S \int_div_truncate:nn { ##1 - 1 } { 4 } } }
+        \int_compare:nNnT { \int_mod:nn { ##1 - 1 } { \GroupSize } } = { 0 }
+          { \exp_not:N \TopicGroupBreak { \int_use:N \GroupSize } { 1 } }
+        \exp_not:N \TopicGroupBreak { 4 } { 0 }
+      }
+    }
+    \tl_gput_right:Nx \g_rows_tl {
+      \exp_not:N \TopicLine \exp_not:N \TopicCells {
+        { \exp_not:N \Topic [ G \int_div_truncate:nn { ##1 - 1 } { \GroupSize } ] }
+        { \exp_not:N \Topic [ S \int_div_truncate:nn { ##1 - 1 } { 4 } ] }
+      } row ##1 & \exp_not:n { \rule{\DataWidth}{1ex} \\ }
+    }
+  }
+}
+\ExplSyntaxOff
+\newcommand{\DataWidth}{3cm}
+\newcommand{\HeadTable}[1]{%
+  \HeadRows{#1}%
+  \begin{topiclongtable}{|*{\TopicColumn{1}}{Tl|}*{\TopicColumn{2}}{Tl|}Tl|Tl|}
+    \hline \TopicHeaderCells{{Topic}{\multicolumn{1}{c|}{Sub}}} \multicolumn{1}{c|}{Row} & Data\\\hline\endhead
+    \hline\endfoot
+    \csname g_rows_tl\endcsname
+  \end{topiclongtable}}
+\TopicSetup{continued=(cont.),heading-vertical-rules=true}
+\begin{document}
+\setcounter{table}{0}
+\TopicSetup{headings=1}
+\HeadTable{60}
+\clearpage
+\TopicSetup{headings=2,heading-fill={[HTML]{DDDDDD}},heading-align=center}
+\HeadTable{60}
+\clearpage
+\TopicSetup{headings=auto,heading-fill=,heading-align=left}
+\HeadTable{16}
+\renewcommand{\DataWidth}{\dimexpr\linewidth-3cm}
+\HeadTable{16}
+\renewcommand{\DataWidth}{\dimexpr\linewidth-2.3cm}
+\HeadTable{16}
+\renewcommand{\DataWidth}{\linewidth}
+\HeadTable{4}
+\end{document}

@@ -51,9 +51,26 @@ t_include() {
   cp part1.aux before; for i in 1 2 3; do tex -jobname=include '\def\ONLY{}\input{include}'; done
   ok "includeonly keeps the data of the other file" "cmp -s before part1.aux && clean include && grep -q 'TLT2' part2.aux"
 }
+levels() { grep -oE 'TltSetWidths \{TLT[0-9]+\}\{\{[0-9]+' "$1.aux" | grep -oE '[0-9]+$' | paste -sd,; }
+t_headings() {
+  ok "headings compile" "mk headings && clean headings"
+  ok "as many levels are headings as the width needs" "[ \"\$(levels headings)\" = 1,2,0,1,2,2 ]"
+  cp headings.aux before; tex headings
+  ok "a further run keeps the headings" "cmp -s before headings.aux && clean headings"
+  sed -i 's/{.dimexpr.linewidth-3cm}/{3cm}/;s/{.linewidth}/{3cm}/' headings.tex
+  ok "headings go back to columns in a narrower table" "mk headings && clean headings && [ \"\$(levels headings)\" = 1,2,0,0,2,0 ]"
+}
+t_repeat() {
+  ok "repeat compiles" "mk repeat && clean repeat && ! grep -q Overfull repeat.log"
+  ok "headings repeat on the pages of their group" "[ \"\$(sed -n 's/^REPEATED on page //p' repeat.log | uniq | paste -sd,)\" = 2,4,8,9,10,11,12 ]"
+}
+t_marks() {
+  ok "marks settle in one latexmk call" "mk marks && clean marks"
+  ok "marks count for the width" "[ \"\$(levels marks)\" = 2 ]"
+}
 t_nofiles() { tex nofiles; ok "nofiles writes and asks nothing" "clean nofiles && [ ! -e nofiles.aux ]"; }
-t_invalid() { tex invalid; ok "invalid settings are errors" "[ \"\$(grep -c '^!' invalid.log)\" = 3 ]"; }
+t_invalid() { tex invalid; ok "invalid settings are errors" "[ \"\$(grep -c '^!' invalid.log)\" = 4 ]"; }
 
-[ $# -gt 0 ] || set -- pages keep long settings include nofiles invalid
+[ $# -gt 0 ] || set -- pages keep long settings headings repeat marks include nofiles invalid
 for t in "$@"; do "t_$t"; if [ -n "$KEEP" ]; then cp -r . "$KEEP"; fi; done
 exit $((fails > 0))

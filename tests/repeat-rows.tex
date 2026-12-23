@@ -1,0 +1,18 @@
+% \Group{outer}{inner}{rows}, with an outer group on each call
+\ExplSyntaxOn
+\cs_new_protected:Npn \Group #1#2#3 {
+  \tl_gput_right:Nn \g_rows_tl { \TopicHeading{1}{{#1}{#2}}\TopicGroupBreak{#3}{1}\TopicGroupBreak{#3}{0}\TopicLine\TopicCells{{\Topic[#1]}{\Topic[#2]}}#2/1&\Data\\ }
+  \int_step_inline:nnn {2} {#3} {
+    \tl_gput_right:Nn \g_rows_tl { \TopicLine\TopicCells{{\Topic}{\Topic}}#2/##1&\Data\\ }
+  }
+}
+\tl_new:N \g_rows_tl
+\cs_new_protected:Npn \Clear { \tl_gclear:N \g_rows_tl }
+\ExplSyntaxOff
+\newcommand{\Data}{\rule{3cm}{1ex}}
+\newcommand{\Print}{%
+  \begin{topiclongtable}{*{\TopicColumn{1}}{Tl}*{\TopicColumn{2}}{Tl}TlTl}
+    \hline\TopicHeaderCells{{Outer}{Inner}}Row&Data\\\hline\endhead
+    \hline\endfoot
+    \csname g_rows_tl\endcsname
+  \end{topiclongtable}\clearpage\Clear}
