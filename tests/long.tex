@@ -1,0 +1,13 @@
+% Groups longer than a page break between their inner groups. The second table
+% starts too low on its page for its first group.
+\documentclass{article}
+\usepackage{topiclongtable}
+\input{rows}
+\csname int_set:Nn\endcsname\GroupSize{70}
+\TopicSetup{continued=(cont.)}
+\begin{document}
+\RowsTable{140}
+\clearpage\csname int_set:Nn\endcsname\GroupSize{16}
+\vspace*{12cm}
+\RowsTable{16}
+\end{document}

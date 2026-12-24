@@ -58,11 +58,21 @@ To use the package install it in your tree (or put \file{topiclongtable.sty} in 
 
 
 
+\subsection*{Compiling}
+
+Page breaks are only known once a page is typeset, so a table needs up to
+three runs of \LaTeX. The package keeps its data in the \file{.aux} file and
+warns \enquote{\texttt{Rerun to get topic tables right}} while they change.
+Tools such as \file{latexmk} rerun \LaTeX{} by themselves.
+
+
+
+
 \subsection*{Environment}
 
 \begin{function}[updated=2019-07-08]{topiclongtable}
   \begin{syntax}
-    \tn[no-index]{begin}\{\env{topiclongtable}\}\marg{column specification}
+    \tn[no-index]{begin}\{\env{topiclongtable}\}\oarg{alignment}\marg{column specification}
     \ \ \meta{cells specification}
     \tn[no-index]{end}\{\env{topiclongtable}\}
   \end{syntax}
@@ -77,6 +87,11 @@ To use the package install it in your tree (or put \file{topiclongtable.sty} in 
       % ...
     \end{topiclongtable}
   \end{verbatim}
+
+  The starred environment \env{topiclongtable*} takes no arguments and holds a
+  \env{longtable} written inside it, for tools that look for a
+  \env{longtable} in the source. A color set inside it with
+  \tn{arrayrulecolor} ends with the environment.
 \end{function}\smallskip
 
 
@@ -93,7 +108,9 @@ To use the package install it in your tree (or put \file{topiclongtable.sty} in 
   adjacent cells.
 \end{function}\smallskip
 
-The behaviour of \tn{Topic} can be observed in the following complete example:
+The behaviour of \tn{Topic} can be observed in the following single-page example
+(note that \tn{TopicLine} is omitted here for brevity; it is required on every
+body row whenever a table may break across pages):
 \begin{verbatim}
   \begin{topiclongtable}{|Fl|Tl|Tl|Tl|}
     \Topic[Topic 1] & \Topic[Subtopic 1] & \Topic[Subsubtopic 1] & Foo \\
@@ -128,9 +145,15 @@ Here is a breakdown of the manifested behaviour:
   \begin{syntax}
     \tn{TopicLine}
   \end{syntax}
-  \tn{TopicLine} can be used at the start of a row to automatically
-  draw the horizontal lines that separates it from the row above
-  and correctly accounts for merged cells.
+  \tn{TopicLine} must be used at the start of every body row in order
+  for page breaks (and \tn{TopicSetContinuationCode}) to be detected
+  and handled, because it maintains the per-row counter and page labels.
+  It also automatically draws the horizontal lines separating each row
+  from the row above while accounting for merged cells.
+
+  Because \tn{TopicLine} executes non-expandable code at the start of
+  the first column, \tn{multicolumn} cannot be used in column~1
+  immediately after \tn{TopicLine}.
 
   By default no horizontal lines are drawn on top and bottom of
   table chunks to allow for maximal flexibility. You can use longtable
@@ -165,9 +188,62 @@ Here is the previous example with lines added:
 
 
 
+\begin{function}{\TopicGroupBreak}
+  \begin{syntax}
+    \tn{TopicGroupBreak}\marg{rows}\marg{level}
+  \end{syntax}
+  \tn{TopicGroupBreak} is used before the \tn{TopicLine} of the first row
+  of a topic group. Page breaks then fall between groups where they can.
+  \meta{rows} is the number of rows of the group; a group longer than a page
+  is not moved. \meta{level} is \texttt{0} for a group of the innermost topic
+  column, \texttt{1} for the column to its left, and so on. Where groups of
+  several columns start, it is used once for each, the outermost one first. Innermost groups are kept
+  whole on any page, and outer ones where the page is full enough
+  (see \texttt{keep-groups-min-fill} below).
+\end{function}\smallskip
+
+
+
+
 \subsection*{Settings}
 
-All settings described in this section are global and can be changed between tables.
+All settings described in this section can be changed between tables. As with
+other \LaTeX{} settings, a change inside a group ends with the group.
+
+\begin{function}{\TopicSetup}
+  \begin{syntax}
+    \tn{TopicSetup}\marg{key = value list}
+  \end{syntax}
+  Sets one or more of these keys:
+  \begin{itemize}[nosep]
+    \item \texttt{continued}: text added, after a space, to topics that
+      continue from the previous page; empty (the default) for none;
+    \item \texttt{vertical}: \texttt{top} (default), \texttt{middle} or
+      \texttt{bottom} position of topics in their merged cell;
+    \item \texttt{width}: \texttt{natural} (default) for the width of the
+      content, or \texttt{column} to wrap it to a column of fixed width;
+    \item \texttt{rules}: the lines \tn{TopicLine} draws. \texttt{all}
+      (default) draws them above every cell that is not merged,
+      \texttt{topic} only above a new topic, from its column to the last
+      one, and \texttt{none} draws none;
+    \item \texttt{rule-space}: \texttt{false} (default) or \texttt{true},
+      whether these lines take height. Set it when cells have a background
+      color, which covers the line above them otherwise;
+    \item \texttt{keep-groups}: \texttt{true} (default) or \texttt{false},
+      whether \tn{TopicGroupBreak} has any effect;
+    \item \texttt{keep-groups-min-fill}: how full a page must be for an
+      outer group
+      to move whole to the next one, from \texttt{0} to \texttt{1}
+      (default \texttt{0.5}). For $f$ and level $d$ the page must be filled to
+      $1 - (1 - f)^d$.
+  \end{itemize}
+  The macros below set the same values as the first three keys.
+\end{function}\smallskip
+
+For example:
+\begin{verbatim}
+  \TopicSetup{continued = (cont.), rules = topic}
+\end{verbatim}
 
 \begin{function}{\TopicSetContinuationCode}
   \begin{syntax}
@@ -189,7 +265,7 @@ All settings described in this section are global and can be changed between tab
 Consider this example across two pages:
 \begin{verbatim}
   \TopicSetContinuationCode{\ (cont.)}
-  \begin{topiclongtable}{|Fl|Tl|Tl|Tl|}
+  \begin{topiclongtable}{|Fl|Tl|Tl|}
     \hline\endhead
     \hline\endfoot
     \TopicLine \Topic[A] & \Topic[B] &  1 \\
@@ -242,7 +318,7 @@ Consider this example across two pages:
 Here is an example of \emph{bottom} alignment:
 \begin{verbatim}
   \TopicSetVPos{b}
-  \begin{topiclongtable}{|Fl|Tl|Tl|Tl|}
+  \begin{topiclongtable}{|Fl|Tl|Tl|}
     \hline\endhead
     \hline\endfoot
     \TopicLine \Topic[T1] & \Topic[ST1] & Foo \\
@@ -262,7 +338,7 @@ Here is an example of \emph{bottom} alignment:
 
 \begin{function}{\TopicSetWidth}
   \begin{syntax}
-    \tn{TopicSetVPos}\marg{cell width specification}
+    \tn{TopicSetWidth}\marg{cell width specification}
   \end{syntax}
   You can set the width of the \tn{Topic} cells by using
   \tn{TopicSetWidth}.  Allowed \meta{cell width specification}s are

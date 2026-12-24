@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{xcolor,colortbl}
+\usepackage{topiclongtable}
+\begin{document}
+\TopicSetup{width=column,rules=topic,vertical=top}
+\begin{topiclongtable}{Fp{2cm}Tl}
+  \hline\endhead\hline\endfoot
+  \TopicLine\Topic[A topic of one row that wraps over some lines] & a\\
+  \TopicLine\Topic[B] & b\\
+  \TopicLine\Topic & c\\
+  \TopicLine\Topic[C] & d\\
+\end{topiclongtable}
+\TopicSetup{width=natural,rules=none,vertical=middle}
+\begin{topiclongtable}{FlTlTl}
+  \hline\endhead\hline\endfoot
+  \TopicLine\Topic[D] & \Topic[x] & a\\
+  \TopicLine\Topic & \Topic[y] & b\\
+  \TopicLine\Topic & \Topic & c\\
+\end{topiclongtable}
+% a longtable written inside, and continued topics without text
+\clearpage
+\TopicSetup{continued=(cont.),rules=all}
+\begin{topiclongtable*}
+\begin{longtable}{FlTlTl}
+  \hline\endhead\hline\endfoot
+  \TopicLine\Topic[E] & \Topic[] & a\\
+  \pagebreak
+  \TopicLine\Topic & \Topic & b\\
+\end{longtable}
+\end{topiclongtable*}
+% settings and rule colors end with their group and environment
+\makeatletter
+\arrayrulecolor{red}
+\let\before\CT@arc@
+\begingroup
+\TopicSetup{rules=none}
+\begin{topiclongtable*}
+\arrayrulecolor{blue}
+\begin{longtable}{FlTl}
+  \TopicLine\Topic[F] & a\\
+\end{longtable}
+\end{topiclongtable*}
+\endgroup
+\ifx\before\CT@arc@\typeout{RULE COLOR RESTORED}\fi
+\typeout{RULES \csname l_tlt_rules_tl\endcsname}
+\end{document}
