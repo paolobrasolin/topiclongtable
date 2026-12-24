@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Clear `\g_tlt_rows_spans_prop` with `\prop_gclear:N` and `\g_tlt_multirows_heights_clist` with `\clist_gclear:N` in `\tlt_init_table:n` (fixes `expl3` `prop` type error in current LaTeX).
+- Use local assignments (`\bool_set:Nn`, `\clist_push:NV`) for local scratch variables in `\mark_new_topic:nn` and `\CLINE_split:n` (fixes issue 18).
+- Clear `\g_tlt_topics_stack_seq` and `\g_tlt_loaded_data_prop` in `\tlt_init_table:n` so state does not leak across multiple tables.
 
 ## [1.3.2] - 2020-04-12
 ### Fixed
