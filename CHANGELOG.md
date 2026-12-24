@@ -5,6 +5,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Clear `\g_tlt_rows_spans_prop` with `\prop_gclear:N` and `\g_tlt_multirows_heights_clist` with `\clist_gclear:N` in `\tlt_init_table:n` (fixes `expl3` `prop` type error in current LaTeX).
+- Use local assignments (`\bool_set:Nn`, `\clist_push:NV`) for local scratch variables in `\mark_new_topic:nn` and `\CLINE_split:n` (fixes issue 18).
+- Clear `\g_tlt_topics_stack_seq` and `\g_tlt_loaded_data_prop` in `\tlt_init_table:n` so state does not leak across multiple tables.
+- Move `\PassOptionsToPackage{longtable}{multirow}` before `\RequirePackage{multirow}` so `multirow` receives the `longtable` option.
+- Read `LT@tables` with `\value{LT@tables}` instead of `\int_set_eq:NN \l_tmpa_int \theLT@tables`.
+- Loop up to `\g_tlt_col_tot_int` instead of `\g_tlt_col_idx_int` in `\tlt_compute_data:` so trailing columns are not dropped when the last row ends early.
+- Test key membership with `\prop_get:NnNTF` in `\tlt_set_topic:nn` so `\Topic[]` works on an uninitialized column.
+- Insert `\leavevmode` before `\zref@labelbyprops` in `\TopicLine` to preserve the baseline of `p{}` first columns, and document that `\TopicLine` is required on every body row for page-break handling (and cannot immediately precede `\multicolumn` in column 1).
+- Accept `longtable`'s optional `[c]`/`[l]`/`[r]` alignment argument in `topiclongtable`.
+- Suppress the stray `\cline` above row 1 on the first pass, and emit separate `\cline` ranges per contiguous run of non-merged columns so rules do not cut through merged topic cells when a non-topic column is to their left.
+- Defer writing `<jobname>.tlt` until `\AtEndDocument` (avoiding early truncation) and issue a rerun warning (`Table data may have changed. Rerun to get them right.`) whenever the `.tlt` data changes between runs.
+- Fix typos in `topiclongtable-doc.tex` (`\TopicSetWidth` syntax command name and 4-column specs in 3-column verbatim examples).
+
+### Changed
+
+- Declare and use a dedicated `\ior` stream (`\g_tlt_stream_ior`) for reading `<jobname>.tlt` instead of reusing `\g_tlt_stream_iow`.
+- Replace no-op `\expandafter` before `\zref@extract` and `\zref@labelbyprops` with `\exp_args:NV`.
+- Remove unused, broken helpers (`\is_last_row_of_page:n`, `\is_first_row_of_page:n`, and `:V` variants) and the duplicated `\prop_get:NVNTF` lookup in `\mark_old_topic:`.
 
 ## [1.3.2] - 2020-04-12
 ### Fixed
