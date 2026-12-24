@@ -1,0 +1,21 @@
+% Headings move the page breaks, and with them the continuation marks that make
+% the table too wide as columns.
+\documentclass{article}
+\usepackage{topiclongtable}
+\ExplSyntaxOn
+\tl_new:N \g_rows_tl
+\int_step_inline:nn {35} {
+  \int_compare:nNnTF {#1} = {1}
+    { \tl_gput_right:Nn \g_rows_tl { \TopicHeading{1}{{Study}{a#1}}\TopicLine\TopicCells{{\Topic[Study]}{\Topic[a#1]}} } }
+    { \tl_gput_right:Nn \g_rows_tl { \TopicHeading{2}{{Study}{a#1}}\TopicLine\TopicCells{{\Topic}{\Topic[a#1]}} } }
+  \tl_gput_right:Nn \g_rows_tl { \rule{170pt}{1ex}\\ \TopicLine\TopicCells{{\Topic}{\Topic}}\rule{170pt}{1ex}\\ }
+}
+\ExplSyntaxOff
+\TopicSetup{continued=(continued),headings=auto,rules=none}
+\begin{document}
+\begin{topiclongtable}{*{\TopicColumn{1}}{Tl}*{\TopicColumn{2}}{Tl}Tl}
+  \hline\TopicHeaderCells{{\bfseries S}{\bfseries A}}\bfseries v\\\hline\endhead
+  \hline\endlastfoot
+  \csname g_rows_tl\endcsname
+\end{topiclongtable}
+\end{document}

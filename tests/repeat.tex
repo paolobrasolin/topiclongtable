@@ -1,0 +1,23 @@
+% Headings repeat, with the continuation mark, only on pages their group
+% continues onto. Rows are in a font size that needs 45 rows for a page.
+\documentclass{article}
+\usepackage{xcolor,colortbl,topiclongtable}
+\input{repeat-rows}
+\input{log-repeats}
+\TopicSetup{continued=(cont.),rules=topic,headings=1,
+  heading-continued=(cont.)\Repeated{on page \thepage}}
+\begin{document}
+\Group{A}{a}{60}\Group{B}{b}{5}\Print
+\TopicSetup{headings=2,heading-separator=\ /\ ,heading-continued=\emph{(more)}\Repeated{on page \thepage}}
+\Group{C}{c}{60}\Group{D}{d}{5}\Print
+\TopicSetup{heading-repeat=false}
+\Group{E}{e}{60}\Print
+% a heading wider than its table wraps, and more rows than a longtable chunk
+\TopicSetup{heading-repeat=true,heading-fill=yellow,rule-space=true}
+\Group{A long heading with many words in it that takes more than one line because its table is narrow}{f}{230}\Print
+% only topic columns: the innermost one is written as a column of its own
+\TopicSetup{headings=auto,heading-fill=}
+\begin{topiclongtable}{*{\TopicColumn{1}}{Tl}Tl}
+  \TopicHeading{1}{{G}}\TopicLine\TopicCells{{\Topic[\rule{8cm}{1ex}G]}}\Topic[\rule{8cm}{1ex}H]\\
+\end{topiclongtable}
+\end{document}

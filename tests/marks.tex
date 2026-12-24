@@ -1,0 +1,9 @@
+% A table that is too wide only once its continuation marks are known.
+\documentclass{article}
+\usepackage{topiclongtable}
+\input{repeat-rows}
+\TopicSetup{continued=(cont.),headings=auto}
+\renewcommand{\Data}{\rule{\dimexpr\linewidth-5cm}{1ex}}
+\begin{document}
+\Group{Outer A}{Inner a}{60}\Group{Outer B}{Inner b}{60}\Print
+\end{document}

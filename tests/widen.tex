@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage{topiclongtable}
+\makeatletter
+\newcommand{\Width}{{\dimen0=0pt \def\LT@entry##1##2{\advance\dimen0 ##2\relax}\LT@save@row\xdef\Widths{\Widths,\the\dimen0}}}
+\newcommand{\Widths}{}
+\newcommand{\Narrow}[2]{%
+  \begin{topiclongtable}{*{\TopicColumn{1}}{Tl}Tl}
+    \TopicHeading{1}{{#1}}\TopicLine\TopicCells{{\Topic[#1]}}#2\\
+    \TopicLine\TopicCells{{\Topic}}2\\
+  \end{topiclongtable}\Width}
+\TopicSetup{rules=none,headings=1}
+\begin{document}
+\Narrow{A heading that has more words than one line of the text has room for, so that it is as wide as the line and wraps in it}{1}
+\Narrow{A heading of a middle length, for one line}{Data 1}
+\TopicSetup{headings=auto}
+\Narrow{A heading of a middle length, for one line}{Data 1\rule{\dimexpr\linewidth-5cm}{1ex}}
+\typeout{WIDTHS \expandafter\@gobble\Widths}
+\end{document}
